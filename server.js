@@ -1,40 +1,53 @@
+const express = require('express')
+const dotenv = require('dotenv')
+const mongoose = require('mongoose')
+const cors = require('cors')
 
-const express = require('express');
-const dotenv = require('dotenv');
-const mongoose = require('mongoose');
+dotenv.config()
 
-dotenv.config();
+const userRoutes = require('./routes/userRoutes')
+const productRoutes = require('./routes/productRoutes')
+const cartRoutes = require('./routes/cartRoutes')
 
-const userRoutes = require('./routes/userRoutes');
-const productRoutes = require('./routes/productRoutes');
-const cartRoutes = require('./routes/cartRoutes');
+const app = express()
 
-const app = express();
+const PORT = process.env.PORT || 3000
 
-const PORT = process.env.PORT || 3000;
+// CORS configuration
+app.use(
+  cors({
+    origin: [
+      'http://localhost:3000',
+    ],
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }),
+)
 
-app.use(express.json());
+// Middleware
+app.use(express.json())
 
-// API Routes
-app.use('/users', userRoutes);
-app.use('/products', productRoutes);
-app.use('/cart', cartRoutes);
+// API routes
+app.use('/users', userRoutes)
+app.use('/products', productRoutes)
+app.use('/cart', cartRoutes)
 
-// Health check
+// Home route
 app.get('/', (req, res) => {
-  res.status(200).send('NxtTrendZ Backend is running');
-});
+  res.status(200).send('NxtTrendZ Backend is running')
+})
 
-// MongoDB Connection and Server Start
-mongoose.connect(process.env.MONGODB_URL)
+// MongoDB connection
+mongoose
+  .connect(process.env.MONGODB_URL)
   .then(() => {
-    console.log('MongoDB connected successfully');
+    console.log('MongoDB connected successfully')
 
     app.listen(PORT, '0.0.0.0', () => {
-      console.log(`Server started and running on port ${PORT}`);
-    });
+      console.log(`Server started and running on port ${PORT}`)
+    })
   })
-  .catch((err) => {
-    console.log('MongoDB connection error:', err);
-    process.exit(1);
-  });
+  .catch(error => {
+    console.log('MongoDB connection error:', error)
+    process.exit(1)
+  })
